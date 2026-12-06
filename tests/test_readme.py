@@ -17,6 +17,7 @@ import pytest
 README = Path(__file__).parent.parent / "README.md"
 FENCE = re.compile(r"^```python\n(.*?)^```", re.S | re.M)
 NEEDS_EXTRA_DEPS = "from flask import"  # o exemplo de webhook exige o Flask
+EXPECTED_EXECUTED_BLOCKS = 7
 
 
 def python_blocks(text: str) -> list[tuple[int, str]]:
@@ -51,6 +52,18 @@ def mock_api(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     server.server_close()
 
 
+def compile_block(line: int, code: str) -> Any:
+    filename = f"README.md:{line}"
+    try:
+        tree = ast.parse(code, filename)
+    except SyntaxError as error:
+        raise AssertionError(
+            f"bloco do README na linha {line} não compila em README.md:{line + (error.lineno or 1)}: {error!r}"
+        ) from error
+    ast.increment_lineno(tree, line)  # o código começa na linha seguinte à cerca
+    return compile(tree, filename, "exec")
+
+
 def run_blocks(blocks: list[tuple[int, str]]) -> None:
     # o exemplo de configuração cita a URL de produção: nunca bater nela no teste
     base = os.environ["PINGA_BASE_URL"]
@@ -58,10 +71,9 @@ def run_blocks(blocks: list[tuple[int, str]]) -> None:
     for line, code in blocks:
         code = code.replace("https://api.pinga.api.br", base)
         filename = f"README.md:{line}"
-        tree = ast.parse(code, filename)
-        ast.increment_lineno(tree, line)  # o código começa na linha seguinte à cerca
+        compiled = compile_block(line, code)
         try:
-            exec(compile(tree, filename, "exec"), namespace)
+            exec(compiled, namespace)
         except Exception as error:
             frames = [f for f in traceback.extract_tb(error.__traceback__) if f.filename == filename]
             where = f"README.md:{frames[-1].lineno}" if frames else filename
@@ -69,9 +81,19 @@ def run_blocks(blocks: list[tuple[int, str]]) -> None:
 
 
 def test_readme_blocks_run_unedited(mock_api: None) -> None:
-    blocks = [b for b in python_blocks(README.read_text()) if NEEDS_EXTRA_DEPS not in b[1]]
-    assert len(blocks) >= 6
+    all_blocks = python_blocks(README.read_text())
+    for line, code in all_blocks:  # compila todos, inclusive o do Flask, que não é executado
+        compile_block(line, code)
+    blocks = [b for b in all_blocks if NEEDS_EXTRA_DEPS not in b[1]]
+    assert len(blocks) == EXPECTED_EXECUTED_BLOCKS
+    assert len(all_blocks) == EXPECTED_EXECUTED_BLOCKS + 1  # + o bloco do Flask
     run_blocks(blocks)
+
+
+def test_flask_block_syntax_error_cites_readme_line() -> None:
+    text = "# t\n\n```python\nfrom flask import Flask\nx = (\n```\n"
+    with pytest.raises(AssertionError, match=r"README\.md:\d+.*SyntaxError"):
+        compile_block(*python_blocks(text)[0])
 
 
 def test_broken_block_is_reported_with_its_line(mock_api: None) -> None:

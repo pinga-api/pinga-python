@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
 import threading
+import traceback
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any, Iterator
@@ -46,6 +48,7 @@ def mock_api(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("PINGA_API_KEY", "pg_test_abcdefghijklmnopqrstuvwxyz012345")
     yield
     server.shutdown()
+    server.server_close()
 
 
 def run_blocks(blocks: list[tuple[int, str]]) -> None:
@@ -54,10 +57,15 @@ def run_blocks(blocks: list[tuple[int, str]]) -> None:
     namespace: dict[str, Any] = {"__name__": "readme"}
     for line, code in blocks:
         code = code.replace("https://api.pinga.api.br", base)
+        filename = f"README.md:{line}"
+        tree = ast.parse(code, filename)
+        ast.increment_lineno(tree, line)  # o código começa na linha seguinte à cerca
         try:
-            exec(compile(code, f"README.md:{line}", "exec"), namespace)
+            exec(compile(tree, filename, "exec"), namespace)
         except Exception as error:
-            raise AssertionError(f"bloco do README na linha {line} falhou: {error!r}") from error
+            frames = [f for f in traceback.extract_tb(error.__traceback__) if f.filename == filename]
+            where = f"README.md:{frames[-1].lineno}" if frames else filename
+            raise AssertionError(f"bloco do README na linha {line} falhou em {where}: {error!r}") from error
 
 
 def test_readme_blocks_run_unedited(mock_api: None) -> None:
@@ -70,3 +78,14 @@ def test_broken_block_is_reported_with_its_line(mock_api: None) -> None:
     text = "# t\n\n```python\nprint(variavel_indefinida)\n```\n"
     with pytest.raises(AssertionError, match=r"linha 3 falhou.*NameError"):
         run_blocks(python_blocks(text))
+
+
+def test_failure_cites_absolute_readme_line(mock_api: None) -> None:
+    # a cerca abre na linha 3; o código quebrado é a 3a linha do bloco => linha 6 do README
+    text = "# t\n\n```python\nx = 1\ny = 2\nprint(variavel_indefinida)\n```\n"
+    assert text.splitlines()[5] == "print(variavel_indefinida)"
+    with pytest.raises(AssertionError, match=r"falhou em README\.md:6: NameError") as info:
+        run_blocks(python_blocks(text))
+    assert info.value.__cause__ is not None
+    tb = traceback.extract_tb(info.value.__cause__.__traceback__)
+    assert [f.lineno for f in tb if f.filename.startswith("README.md")] == [6]

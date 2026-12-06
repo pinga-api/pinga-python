@@ -65,9 +65,7 @@ class PingaError(Exception):
         return f"PingaError(status={self.status!r}, type={self.type!r}, trace_id={self.trace_id!r})"
 
     @classmethod
-    def from_response(
-        cls, status: int, reason: str, headers: Mapping[str, str], text: str
-    ) -> "PingaError":
+    def from_response(cls, status: int, reason: str, headers: Mapping[str, str], text: str) -> "PingaError":
         parsed = try_parse_json(text)
         problem: Optional[dict[str, Any]] = parsed if isinstance(parsed, dict) else None
 
@@ -100,7 +98,6 @@ def _build_message(status: int, type: str, title: Optional[str], detail: Optiona
 
 def _str(value: Any) -> Optional[str]:
     return value if isinstance(value, str) and value else None
-
 
 
 def try_parse_json(text: str) -> Any:

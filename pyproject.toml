@@ -60,3 +60,10 @@ extend-exclude = ["src/pinga/_generated.py"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["UP006", "UP007", "UP035", "UP037", "UP045", "B008"]
+
+[tool.ruff.format]
+# Gerado por scripts/generate_async.py a partir de _sync.py (que é formatado).
+exclude = ["src/pinga/resources/_async.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/pinga/resources/_async.py" = ["E501"]

@@ -155,9 +155,7 @@ class _BaseClient:
     def _connection_error(exc: httpx.HTTPError, timeout: float) -> PingaError:
         if isinstance(exc, httpx.TimeoutException):
             return PingaError(status=0, type=SdkErrorType.TIMEOUT, title=f"Sem resposta em {timeout:g} s")
-        return PingaError(
-            status=0, type=SdkErrorType.CONNECTION, title="Falha de conexão com a API", detail=str(exc) or None
-        )
+        return PingaError(status=0, type=SdkErrorType.CONNECTION, title="Falha de conexão com a API", detail=str(exc) or None)
 
     @staticmethod
     def _handle(response: httpx.Response, attempt: int, can_retry: bool) -> tuple[Any, Optional[float], Optional[PingaError]]:
@@ -284,7 +282,10 @@ class SyncHttpClient(_BaseClient):
             can_retry = attempt < prepared.max_retries
             try:
                 response = self._client.request(
-                    prepared.method, prepared.url, headers=prepared.headers, content=prepared.content,
+                    prepared.method,
+                    prepared.url,
+                    headers=prepared.headers,
+                    content=prepared.content,
                     timeout=prepared.timeout,
                 )
             except httpx.HTTPError as exc:
@@ -352,7 +353,10 @@ class AsyncHttpClient(_BaseClient):
             can_retry = attempt < prepared.max_retries
             try:
                 response = await self._client.request(
-                    prepared.method, prepared.url, headers=prepared.headers, content=prepared.content,
+                    prepared.method,
+                    prepared.url,
+                    headers=prepared.headers,
+                    content=prepared.content,
                     timeout=prepared.timeout,
                 )
             except httpx.HTTPError as exc:
@@ -385,4 +389,3 @@ class AsyncHttpClient(_BaseClient):
             return await self._request(operation_id, path=path, query={**rest, "cursor": next_cursor}, options=options)  # type: ignore[no-any-return]
 
         return AsyncPager(fetch, cursor)
-

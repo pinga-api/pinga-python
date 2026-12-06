@@ -55,9 +55,7 @@ class SyncPage(_PageBase[T]):
 class AsyncPage(_PageBase[T]):
     """Uma página de resultados. ``async for`` percorre os itens desta página e das seguintes."""
 
-    def __init__(
-        self, response: dict[str, Any], fetch_page: Callable[[Optional[str]], Awaitable[dict[str, Any]]]
-    ) -> None:
+    def __init__(self, response: dict[str, Any], fetch_page: Callable[[Optional[str]], Awaitable[dict[str, Any]]]) -> None:
         super().__init__(response)
         self._fetch_page = fetch_page
 

@@ -229,9 +229,7 @@ class Templates(_Resource):
         timeout: Optional[float] = None,
         extra_headers: Headers = None,
     ) -> AsyncPager[TemplateListItem]:
-        return self._http._paginate(
-            "listTemplates", query=_q(params), options=_opts(None, max_retries, timeout, extra_headers)
-        )
+        return self._http._paginate("listTemplates", query=_q(params), options=_opts(None, max_retries, timeout, extra_headers))
 
     async def get(
         self,
@@ -348,9 +346,7 @@ class Templates(_Resource):
         timeout: Optional[float] = None,
         extra_headers: Headers = None,
     ) -> None:
-        await self._http._request(
-            "discardTemplateDraft", path={"id": id}, options=_opts(None, max_retries, timeout, extra_headers)
-        )
+        await self._http._request("discardTemplateDraft", path={"id": id}, options=_opts(None, max_retries, timeout, extra_headers))
 
     async def archive(
         self,
@@ -495,9 +491,7 @@ class Deliveries(_Resource):
         timeout: Optional[float] = None,
         extra_headers: Headers = None,
     ) -> AsyncPager[DeliveryListItem]:
-        return self._http._paginate(
-            "listDeliveries", query=_q(params), options=_opts(None, max_retries, timeout, extra_headers)
-        )
+        return self._http._paginate("listDeliveries", query=_q(params), options=_opts(None, max_retries, timeout, extra_headers))
 
     async def get(
         self,
@@ -567,9 +561,7 @@ class Webhooks(_Resource):
         timeout: Optional[float] = None,
         extra_headers: Headers = None,
     ) -> AsyncPager[Webhook]:
-        return self._http._paginate(
-            "listWebhooks", query=_q(params), options=_opts(None, max_retries, timeout, extra_headers)
-        )
+        return self._http._paginate("listWebhooks", query=_q(params), options=_opts(None, max_retries, timeout, extra_headers))
 
     async def get(
         self,
@@ -690,9 +682,7 @@ class Webhooks(_Resource):
         tolerance_seconds: Optional[float] = None,
     ) -> bool:
         """Atalho para ``pinga.verify_webhook_signature``. Não faz chamada à API."""
-        return verify_webhook_signature(
-            payload=payload, signature=signature, secret=secret, tolerance_seconds=tolerance_seconds
-        )
+        return verify_webhook_signature(payload=payload, signature=signature, secret=secret, tolerance_seconds=tolerance_seconds)
 
     @staticmethod
     def construct_event(
@@ -703,9 +693,7 @@ class Webhooks(_Resource):
         tolerance_seconds: Optional[float] = None,
     ) -> WebhookEvent:
         """Atalho para ``pinga.construct_webhook_event``. Não faz chamada à API."""
-        return construct_webhook_event(
-            payload=payload, signature=signature, secret=secret, tolerance_seconds=tolerance_seconds
-        )
+        return construct_webhook_event(payload=payload, signature=signature, secret=secret, tolerance_seconds=tolerance_seconds)
 
 
 class Suppressions(_Resource):
@@ -744,6 +732,4 @@ class Suppressions(_Resource):
         timeout: Optional[float] = None,
         extra_headers: Headers = None,
     ) -> None:
-        await self._http._request(
-            "deleteSuppression", path={"email": email}, options=_opts(None, max_retries, timeout, extra_headers)
-        )
+        await self._http._request("deleteSuppression", path={"email": email}, options=_opts(None, max_retries, timeout, extra_headers))

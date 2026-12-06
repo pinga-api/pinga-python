@@ -31,6 +31,7 @@ export PINGA_API_KEY="pg_live_..."
 from pinga import Pinga
 
 pinga = Pinga()  # lê PINGA_API_KEY do ambiente
+pedido_id = 8412  # o identificador do pedido no seu sistema
 
 sent = pinga.emails.send(
     {
@@ -66,11 +67,22 @@ pinga.emails.send(
 import asyncio
 from pinga import AsyncPinga
 
+
 async def main() -> None:
     async with AsyncPinga() as pinga:
-        sent = await pinga.emails.send({...}, idempotency_key="pedido-42-recibo")
+        sent = await pinga.emails.send(
+            {
+                "template": {"slug": "resgate_de_brinde"},
+                "recipient": {"email": "ana@exemplo.com.br", "name": "Ana"},
+                "variables": {"nome": "Ana", "brinde": "camiseta tamanho M"},
+                "category": "transactional",
+            },
+            idempotency_key="pedido-8412-recibo",
+        )
+        print(sent["delivery_id"])
         async for delivery in pinga.deliveries.list({"status": "bounced"}):
             print(delivery["id"])
+
 
 asyncio.run(main())
 ```
@@ -102,6 +114,7 @@ pinga.notifications.trigger(
 )
 
 # Template: update grava rascunho, publish promove à próxima versão
+template_id = pinga.templates.get_by_slug("resgate_de_brinde")["id"]
 pinga.templates.update(template_id, {"subject": "Seu brinde chegou, {{ nome }}"})
 pinga.templates.publish(template_id, {"change_summary": "novo assunto"})
 
@@ -132,9 +145,16 @@ O cursor é opaco: guarde e reenvie `next_cursor` como está (`list({"cursor": c
 Verifique a assinatura com o **corpo bruto** da requisição, antes de interpretar o JSON:
 
 ```python
+# Flask (pip install flask)
+import os
+
+from flask import Flask, request
+
 from pinga import PingaWebhookVerificationError, construct_webhook_event
 
-# Flask
+app = Flask(__name__)
+
+
 @app.post("/webhooks/pinga")
 def pinga_webhook():
     try:
@@ -162,10 +182,10 @@ No FastAPI, use `await request.body()`; no Django, `request.body`.
 
 ```python
 pinga = Pinga(
-    api_key="pg_live_...",                # padrão: PINGA_API_KEY
+    api_key="pg_live_...",  # padrão: PINGA_API_KEY
     base_url="https://api.pinga.api.br",  # padrão; ou PINGA_BASE_URL
-    max_retries=2,                        # retentativas automáticas por chamada
-    timeout=30.0,                         # segundos, por tentativa
+    max_retries=2,  # retentativas automáticas por chamada
+    timeout=30.0,  # segundos, por tentativa
 )
 ```
 
@@ -206,12 +226,12 @@ from pinga import PingaError
 try:
     pinga.emails.send({"template": {"slug": "boas_vindas"}, "recipient": {"email": "ana@exemplo.com.br"}})
 except PingaError as error:
-    error.type             # URI estável, ex.: "https://pinga.api.br/errors/validation" — use este para lógica
-    error.status           # 422
-    error.title            # texto para humanos
+    error.type  # URI estável, ex.: "https://pinga.api.br/errors/validation" — use este para lógica
+    error.status  # 422
+    error.title  # texto para humanos
     error.detail
-    error.trace_id         # mande junto ao pedir suporte
-    error.errors           # validação: campo → mensagens
+    error.trace_id  # mande junto ao pedir suporte
+    error.errors  # validação: campo → mensagens
     error.variable_errors  # variáveis de template ausentes ou inválidas
     raise
 ```

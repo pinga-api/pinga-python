@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pinga"
+version = "0.1.0"
+description = "SDK oficial da Pinga — API de email transacional (pinga.api.br)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pinga", email = "dev@pinga.api.br" }]
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27,<1"]
+keywords = ["pinga", "email", "transactional-email", "api", "sdk"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Communications :: Email",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://docs.pinga.api.br/sdk"
+Documentation = "https://docs.pinga.api.br/sdk"
+Repository = "https://github.com/pinga-api/pinga-python"
+Issues = "https://github.com/pinga-api/pinga-python/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "mypy>=1.11", "ruff>=0.6", "build>=1.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pinga"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/pinga", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/pinga"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+extend-exclude = ["src/pinga/_generated.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["UP006", "UP007", "UP035", "UP037", "UP045", "B008"]

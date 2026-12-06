@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - run: uv run python scripts/check_coverage.py
+      - name: Tipos gerados e recursos assíncronos em dia
+        run: |
+          uv run python scripts/generate_types.py
+          uv run python scripts/generate_async.py
+          git diff --exit-code src/pinga
+      - run: uv build
+      # O pacote construído instala sozinho (só httpx de dependência) e importa.
+      - name: Wheel instala e importa
+        run: |
+          python -m venv /tmp/wheel-check
+          /tmp/wheel-check/bin/pip install dist/*.whl
+          /tmp/wheel-check/bin/python -c "import pinga, pathlib; assert pinga.Pinga and pinga.AsyncPinga; assert (pathlib.Path(pinga.__file__).parent / 'py.typed').exists()"

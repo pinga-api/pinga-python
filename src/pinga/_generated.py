@@ -50,6 +50,7 @@ __all__ = [
     'AdminOrganizationOverrideSummary',
     'AdminOrganizationPlan',
     'AdminOrganizationReputation',
+    'AdminOrganizationReputationTier',
     'AdminOrganizationSummary',
     'AdminOrganizationUsage',
     'AdminOrganizationWebhook',
@@ -85,6 +86,7 @@ __all__ = [
     'CampaignChannelResponse',
     'CampaignChannelStatsResponse',
     'CampaignCoverageResponse',
+    'CampaignFailureStatsResponse',
     'CampaignListItem',
     'CampaignPreflightBlocker',
     'CampaignPreflightResponse',
@@ -178,6 +180,7 @@ __all__ = [
     'DeletionPreflightResponse',
     'DeliveryDetailResponse',
     'DeliveryEventResponse',
+    'DeliveryFailureResponse',
     'DeliveryFromResponse',
     'DeliveryListItem',
     'DeliveryNotificationTypeDetailResponse',
@@ -208,6 +211,7 @@ __all__ = [
     'ImportActorRef',
     'ImportExternalMediaRequest',
     'ImportJobResponse',
+    'ImportQuarantineResponse',
     'ImportTemplateRequest',
     'ImportTemplateResponse',
     'ImportTemplateSource',
@@ -236,8 +240,10 @@ __all__ = [
     'OrganizationBriefingRequest',
     'OrganizationContainmentRequest',
     'OrganizationContainmentResponse',
+    'OrganizationDoubleOptInResponse',
     'OrganizationNoteItem',
     'OrganizationOverrideRequest',
+    'OrganizationReputationTierResponse',
     'OrganizationTimelineEntry',
     'OrganizationTimelineResponse',
     'PickWinnerRequest',
@@ -269,6 +275,7 @@ __all__ = [
     'RecipientEngagementSummary',
     'RecipientGlobalSuppressionResponse',
     'RecipientListItem',
+    'RecipientPreferenceConfirmationResponse',
     'RecipientPreferenceResponse',
     'RecipientPreferencesResponse',
     'RecipientResponse',
@@ -282,8 +289,12 @@ __all__ = [
     'ReputationCounts',
     'ReputationOrganization',
     'ReputationResponse',
+    'ReputationTierChangeResponse',
+    'ReputationTierProgressResponse',
+    'ReputationTierResponse',
     'RequestRecipientVerificationRequest',
     'RequestRecipientVerificationResponse',
+    'ResendConsentConfirmationResponse',
     'ResendDeliveryRecipientOverride',
     'ResendDeliveryRequest',
     'ResendDeliveryResponse',
@@ -317,6 +328,9 @@ __all__ = [
     'SesApprovalResponse',
     'SetActiveOrganizationRequest',
     'SetDeveloperModeRequest',
+    'SetOrganizationDoubleOptInRequest',
+    'SetOrganizationReputationTierRequest',
+    'SetReputationTierRiseLockRequest',
     'SetSendPauseRequest',
     'StartWhatsAppSetupRequest',
     'SuppressionResponse',
@@ -340,6 +354,8 @@ __all__ = [
     'TestEnvironmentBackfillRequest',
     'TestEnvironmentResponse',
     'TestWebhookResponse',
+    'TrackingDomainRequest',
+    'TrackingDomainResponse',
     'TransferOwnershipRequest',
     'TriageAbuseFindingRequest',
     'TrialDomainReleaseRequest',
@@ -368,6 +384,8 @@ __all__ = [
     'UpdateWhatsAppNumberAddOnRequest',
     'UpdateWhatsAppTemplateRequest',
     'UpsertContactAttributeRequest',
+    'ValidateEmailRequest',
+    'ValidateEmailResponse',
     'ValidateExternalMediaUrlRequest',
     'ValidateSegmentRequest',
     'ValidateSegmentResponse',
@@ -1007,7 +1025,7 @@ AdminOrganizationCampaign = TypedDict(
 )
 
 
-# Sempre presente na resposta / obrigatório no pedido: id, name, slug, state, timezone, locale, test_domain_label, has_payment_method, created_at, plan, usage, reputation, domains, api_keys, webhooks, members, recent_campaigns, overrides, webhook_attempts.
+# Sempre presente na resposta / obrigatório no pedido: id, name, slug, state, timezone, locale, test_domain_label, has_payment_method, created_at, plan, usage, reputation, domains, api_keys, webhooks, members, recent_campaigns, overrides, webhook_attempts, require_marketing_double_opt_in, reputation_tier.
 AdminOrganizationDetailResponse = TypedDict(
     'AdminOrganizationDetailResponse',
     {
@@ -1034,6 +1052,8 @@ AdminOrganizationDetailResponse = TypedDict(
         'recent_campaigns': list['AdminOrganizationCampaign'],
         'overrides': list['AdminOrganizationOverrideSummary'],
         'webhook_attempts': list['AdminOrganizationWebhookAttempt'],
+        'require_marketing_double_opt_in': bool,
+        'reputation_tier': 'AdminOrganizationReputationTier',
     },
     total=False,
 )
@@ -1134,6 +1154,22 @@ AdminOrganizationReputation = TypedDict(
 )
 
 
+# Sempre presente na resposta / obrigatório no pedido: tier, rise_locked, marketing_used, history.
+AdminOrganizationReputationTier = TypedDict(
+    'AdminOrganizationReputationTier',
+    {
+        'tier': int,
+        'source': Optional[str],
+        'changed_at': Optional[str],
+        'rise_locked': bool,
+        'marketing_limit': Optional[int],
+        'marketing_used': int,
+        'history': list['ReputationTierChangeResponse'],
+    },
+    total=False,
+)
+
+
 # Sempre presente na resposta / obrigatório no pedido: id, name, slug, state, plan_code, plan_name, created_at, volume_30d.
 AdminOrganizationSummary = TypedDict(
     'AdminOrganizationSummary',
@@ -1221,6 +1257,10 @@ AdminQuotaEvidence = TypedDict(
         'override_expires_at': Optional[str],
         'blocks_transactional': bool,
         'blocks_marketing': bool,
+        'reputation_tier': int,
+        'marketing_used': int,
+        'tier_marketing_limit': Optional[int],
+        'blocks_marketing_by_tier': bool,
     },
     total=False,
 )
@@ -1688,6 +1728,20 @@ CampaignCoverageResponse = TypedDict(
 )
 
 
+# Sempre presente na resposta / obrigatório no pedido: code, label, count, counted, refunded.
+CampaignFailureStatsResponse = TypedDict(
+    'CampaignFailureStatsResponse',
+    {
+        'code': str,
+        'label': str,
+        'count': int,
+        'counted': int,
+        'refunded': int,
+    },
+    total=False,
+)
+
+
 # Sempre presente na resposta / obrigatório no pedido: id, slug, name, status, schedule_kind, eligible_count, sent_count, created_at.
 CampaignListItem = TypedDict(
     'CampaignListItem',
@@ -1737,6 +1791,9 @@ CampaignPreflightResponse = TypedDict(
         'quota_reserved': bool,
         'requires_approval': bool,
         'blockers': list['CampaignPreflightBlocker'],
+        'reputation_tier': int,
+        'reputation_tier_limit': Optional[int],
+        'reputation_tier_used': int,
     },
     total=False,
 )
@@ -1756,6 +1813,7 @@ CampaignRecipientChannelItem = TypedDict(
         'delivered_at': Optional[str],
         'read_at': Optional[str],
         'failed_at': Optional[str],
+        'failure': Optional['DeliveryFailureResponse'],
     },
     total=False,
 )
@@ -1874,6 +1932,8 @@ CampaignStatsResponse = TypedDict(
         'partial_failure': bool,
         'failed': int,
         'failure_reasons': dict[str, int],
+        'failure_breakdown': list['CampaignFailureStatsResponse'],
+        'quota_refunded': int,
     },
     total=False,
 )
@@ -3019,6 +3079,7 @@ DeliveryDetailResponse = TypedDict(
         'provider': Optional[str],
         'sender': Optional[str],
         'failure_reason': Optional[str],
+        'failure': Optional['DeliveryFailureResponse'],
     },
     total=False,
 )
@@ -3033,6 +3094,18 @@ DeliveryEventResponse = TypedDict(
         'payload': dict[str, str],
         'channel': str,
         'provider': Optional[str],
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: code, label.
+DeliveryFailureResponse = TypedDict(
+    'DeliveryFailureResponse',
+    {
+        'code': str,
+        'label': str,
+        'quota': Optional[str],
     },
     total=False,
 )
@@ -3070,6 +3143,7 @@ DeliveryListItem = TypedDict(
         'channel': str,
         'provider': Optional[str],
         'sender': Optional[str],
+        'failure': Optional['DeliveryFailureResponse'],
     },
     total=False,
 )
@@ -3224,7 +3298,7 @@ EraseControllerSubjectResponse = TypedDict(
 )
 
 
-# Sempre presente na resposta / obrigatório no pedido: recipient_id, erased_at, delivery_bodies_cleared, campaign_snapshots_anonymized, list_memberships_removed, engagement_deleted, suppressions_preserved, consent_trail_preserved.
+# Sempre presente na resposta / obrigatório no pedido: recipient_id, erased_at, delivery_bodies_cleared, campaign_snapshots_anonymized, list_memberships_removed, engagement_deleted, suppressions_preserved, consent_trail_preserved, contact_points_removed.
 EraseRecipientResponse = TypedDict(
     'EraseRecipientResponse',
     {
@@ -3236,6 +3310,7 @@ EraseRecipientResponse = TypedDict(
         'engagement_deleted': bool,
         'suppressions_preserved': int,
         'consent_trail_preserved': int,
+        'contact_points_removed': int,
     },
     total=False,
 )
@@ -3442,6 +3517,20 @@ ImportJobResponse = TypedDict(
         'started_at': Optional[str],
         'completed_at': Optional[str],
         'created_at': str,
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: contacts_in_quarantine, exempt, max_deliveries_per_hour, window_hours.
+ImportQuarantineResponse = TypedDict(
+    'ImportQuarantineResponse',
+    {
+        'contacts_in_quarantine': int,
+        'last_batch_releases_at': Optional[str],
+        'exempt': bool,
+        'max_deliveries_per_hour': int,
+        'window_hours': int,
     },
     total=False,
 )
@@ -3828,6 +3917,7 @@ OrganizationContainmentRequest = TypedDict(
         'requires_campaign_approval': Optional[bool],
         'requires_verified_sender_domain': Optional[bool],
         'max_deliveries_per_hour': Optional[int],
+        'import_quarantine_exempt': Optional[bool],
         'abuse_finding_id': Optional[str],
         'reason': Optional[str],
     },
@@ -3835,7 +3925,7 @@ OrganizationContainmentRequest = TypedDict(
 )
 
 
-# Sempre presente na resposta / obrigatório no pedido: organization_id, sending_paused, global_paused, requires_campaign_approval, requires_verified_sender_domain.
+# Sempre presente na resposta / obrigatório no pedido: organization_id, sending_paused, global_paused, requires_campaign_approval, requires_verified_sender_domain, import_quarantine_exempt.
 OrganizationContainmentResponse = TypedDict(
     'OrganizationContainmentResponse',
     {
@@ -3846,6 +3936,18 @@ OrganizationContainmentResponse = TypedDict(
         'requires_verified_sender_domain': bool,
         'max_deliveries_per_hour': Optional[int],
         'deliveries_in_throttle_window': Optional[int],
+        'import_quarantine_exempt': bool,
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: organization_id, require_marketing_double_opt_in.
+OrganizationDoubleOptInResponse = TypedDict(
+    'OrganizationDoubleOptInResponse',
+    {
+        'organization_id': str,
+        'require_marketing_double_opt_in': bool,
     },
     total=False,
 )
@@ -3877,6 +3979,19 @@ OrganizationOverrideRequest = TypedDict(
         'sending_suspended': Optional[bool],
         'expires_at': Optional[str],
         'reason': Optional[str],
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: organization_id, tier, rise_locked.
+OrganizationReputationTierResponse = TypedDict(
+    'OrganizationReputationTierResponse',
+    {
+        'organization_id': str,
+        'tier': int,
+        'rise_locked': bool,
+        'changed_at': Optional[str],
     },
     total=False,
 )
@@ -4300,6 +4415,21 @@ RecipientListItem = TypedDict(
 )
 
 
+# Sempre presente na resposta / obrigatório no pedido: sent_count, sends_remaining, can_resend_now.
+RecipientPreferenceConfirmationResponse = TypedDict(
+    'RecipientPreferenceConfirmationResponse',
+    {
+        'sent_count': int,
+        'sends_remaining': int,
+        'can_resend_now': bool,
+        'last_sent_at': Optional[str],
+        'next_allowed_at': Optional[str],
+        'blocked_reason': Optional[str],
+    },
+    total=False,
+)
+
+
 # Sempre presente na resposta / obrigatório no pedido: category_id, channel, category_slug, category_name, kind, is_required, is_explicit, status.
 RecipientPreferenceResponse = TypedDict(
     'RecipientPreferenceResponse',
@@ -4318,6 +4448,7 @@ RecipientPreferenceResponse = TypedDict(
         'opted_out_at': Optional[str],
         'opted_out_source': Optional[str],
         'last_changed_at': Optional[str],
+        'confirmation': Optional['RecipientPreferenceConfirmationResponse'],
     },
     total=False,
 )
@@ -4483,6 +4614,60 @@ ReputationResponse = TypedDict(
 )
 
 
+# Sempre presente na resposta / obrigatório no pedido: id, from_tier, to_tier, source, reason, created_at.
+ReputationTierChangeResponse = TypedDict(
+    'ReputationTierChangeResponse',
+    {
+        'id': str,
+        'from_tier': int,
+        'to_tier': int,
+        'source': str,
+        'reason': str,
+        'created_at': str,
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: next_tier, accumulated_deliveries, required_deliveries, window_campaigns, bounce_rate_percent, complaint_rate_percent, bounce_rate_limit_percent, complaint_rate_limit_percent.
+ReputationTierProgressResponse = TypedDict(
+    'ReputationTierProgressResponse',
+    {
+        'next_tier': int,
+        'next_tier_limit': Optional[int],
+        'accumulated_deliveries': int,
+        'required_deliveries': int,
+        'next_rise_not_before': Optional[str],
+        'window_campaigns': int,
+        'bounce_rate_percent': float,
+        'complaint_rate_percent': float,
+        'bounce_rate_limit_percent': float,
+        'complaint_rate_limit_percent': float,
+        'hold_reason': Optional[str],
+        'blocking_campaign_id': Optional[str],
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: tier, marketing_used, plan_limit, rise_locked, history.
+ReputationTierResponse = TypedDict(
+    'ReputationTierResponse',
+    {
+        'tier': int,
+        'marketing_limit': Optional[int],
+        'marketing_used': int,
+        'plan_limit': int,
+        'source': Optional[str],
+        'changed_at': Optional[str],
+        'rise_locked': bool,
+        'progress': Optional['ReputationTierProgressResponse'],
+        'history': list['ReputationTierChangeResponse'],
+    },
+    total=False,
+)
+
+
 # Sempre presente na resposta / obrigatório no pedido: email.
 RequestRecipientVerificationRequest = TypedDict(
     'RequestRecipientVerificationRequest',
@@ -4499,6 +4684,17 @@ RequestRecipientVerificationResponse = TypedDict(
     {
         'email': str,
         'verification_status': str,
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: confirmation_sent_count.
+ResendConsentConfirmationResponse = TypedDict(
+    'ResendConsentConfirmationResponse',
+    {
+        'confirmation_sent_count': int,
+        'next_allowed_at': Optional[str],
     },
     total=False,
 )
@@ -4948,6 +5144,36 @@ SetDeveloperModeRequest = TypedDict(
 )
 
 
+SetOrganizationDoubleOptInRequest = TypedDict(
+    'SetOrganizationDoubleOptInRequest',
+    {
+        'enabled': Optional[bool],
+        'reason': Optional[str],
+    },
+    total=False,
+)
+
+
+SetOrganizationReputationTierRequest = TypedDict(
+    'SetOrganizationReputationTierRequest',
+    {
+        'tier': Optional[int],
+        'reason': Optional[str],
+    },
+    total=False,
+)
+
+
+SetReputationTierRiseLockRequest = TypedDict(
+    'SetReputationTierRiseLockRequest',
+    {
+        'locked': Optional[bool],
+        'reason': Optional[str],
+    },
+    total=False,
+)
+
+
 # Sempre presente na resposta / obrigatório no pedido: paused.
 SetSendPauseRequest = TypedDict(
     'SetSendPauseRequest',
@@ -5268,6 +5494,27 @@ TestWebhookResponse = TypedDict(
 )
 
 
+TrackingDomainRequest = TypedDict(
+    'TrackingDomainRequest',
+    {
+        'domain': Optional[str],
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: domain, cname, status.
+TrackingDomainResponse = TypedDict(
+    'TrackingDomainResponse',
+    {
+        'domain': str,
+        'cname': str,
+        'status': str,
+    },
+    total=False,
+)
+
+
 # Sempre presente na resposta / obrigatório no pedido: to_clerk_user_id.
 TransferOwnershipRequest = TypedDict(
     'TransferOwnershipRequest',
@@ -5471,6 +5718,7 @@ UpdateOrganizationRequest = TypedDict(
         'stack': Optional[str],
         'channels_intent': Optional[list[str]],
         'channel_interest': Optional[list[str]],
+        'require_marketing_double_opt_in': Optional[bool],
     },
     total=False,
 )
@@ -5630,6 +5878,29 @@ UpsertContactAttributeRequest = TypedDict(
         'attribute_type': str,
         'label': Optional[str],
         'is_active': Optional[bool],
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: email.
+ValidateEmailRequest = TypedDict(
+    'ValidateEmailRequest',
+    {
+        'email': str,
+    },
+    total=False,
+)
+
+
+# Sempre presente na resposta / obrigatório no pedido: email, result.
+ValidateEmailResponse = TypedDict(
+    'ValidateEmailResponse',
+    {
+        'email': str,
+        'result': str,
+        'reason': Optional[str],
+        'suggestion': Optional[str],
     },
     total=False,
 )

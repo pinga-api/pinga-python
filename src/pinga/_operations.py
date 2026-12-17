@@ -30,6 +30,7 @@ def _op(method: HttpMethod, path: str, idempotent: bool = False) -> OperationSpe
 OPERATIONS: dict[str, OperationSpec] = {
     # Envio
     "sendEmail": _op("POST", "/v1/emails", True),
+    "validateEmail": _op("POST", "/v1/emails/validate"),
     # Tipos de notificação
     "createNotificationType": _op("POST", "/v1/notifications", True),
     "listNotificationTypes": _op("GET", "/v1/notifications"),

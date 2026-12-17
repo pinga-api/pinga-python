@@ -90,18 +90,41 @@ asyncio.run(main())
 `AsyncPinga` tem a mesma superfície de `Pinga`: cada chamada vira `await`, e cada listagem aceita
 `await` (primeira página) e `async for` (todos os itens).
 
+### Validar o endereço no cadastro
+
+`emails.validate` confere um endereço com as mesmas regras que o envio aplica, sem enviar nem gravar
+nada. Use no cadastro, antes de salvar o email do seu usuário:
+
+```python
+from pinga import Pinga
+
+pinga = Pinga()
+
+validation = pinga.emails.validate("ana@exemplo.com.br")
+if validation["result"] == "undeliverable":
+    if validation.get("suggestion"):
+        print(f"Você quis dizer {validation['suggestion']}?")  # ex.: ana@gmial.com → ana@gmail.com
+    else:
+        print("Este email não pode receber mensagens. Confira o endereço.")
+```
+
+`result` é `deliverable`, `undeliverable` ou `unknown`, e `reason` diz o motivo da recusa
+(`invalid_syntax`, `likely_typo`, `undeliverable_domain`). Endereço recusável é retorno normal, não
+exceção: só pedido malformado (email vazio) vira `PingaError` `422`. Trate `unknown` como aceito e
+valor novo com tolerância, porque a API pode acrescentar outros.
+
 ## Recursos
 
 | Recurso | Métodos |
 |---|---|
-| `pinga.emails` | `send` |
+| `pinga.emails` | `send`, `validate` |
 | `pinga.notifications` | `create`, `list`, `get`, `update`, `delete`, `trigger` |
 | `pinga.templates` | `create`, `list`, `get`, `get_by_slug`, `update`, `delete`, `deletion_preflight`, `list_versions`, `publish`, `discard_draft`, `archive`, `unarchive`, `preview`, `diff_version`, `restore_version`, `export`, `export_version`, `import_` |
 | `pinga.deliveries` | `list`, `get`, `resend`, `list_webhook_attempts` |
 | `pinga.webhooks` | `create`, `list`, `get`, `update`, `delete`, `rotate_secret`, `test`, `list_attempts`, `reactivate`, `replay_failed`, `verify_signature`, `construct_event` |
 | `pinga.suppressions` | `create`, `list`, `delete` |
 
-São as 42 operações do núcleo transacional, as mesmas do SDK TypeScript (`@pinga/sdk`). Os nomes
+São as 43 operações do núcleo transacional, as mesmas do SDK TypeScript (`@pinga/sdk`). Os nomes
 dos campos são os do wire, em `snake_case`, iguais aos da
 [referência da API](https://docs.pinga.api.br/referencia/envio/emails/post). Campanhas, listas de
 contatos, segmentos e domínios remetentes entram numa versão seguinte.

@@ -17,6 +17,10 @@ ProblemDetails = g.ProblemDetails
 # Envio
 SendEmailParams = g.SendEmailRequest
 SendEmailResponse = g.SendEmailResponse
+#: Resultado de ``emails.validate``. ``result``: ``"deliverable"``, ``"undeliverable"`` ou ``"unknown"``;
+#: ``reason``: ``"invalid_syntax"``, ``"likely_typo"``, ``"undeliverable_domain"`` ou ``None``. Os dois
+#: são ``str``: a API pode acrescentar valores, e valor novo nunca é erro.
+EmailValidation = g.ValidateEmailResponse
 
 # Tipos de notificação
 CreateNotificationTypeParams = g.CreateNotificationTypeRequest

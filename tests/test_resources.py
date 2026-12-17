@@ -16,6 +16,7 @@ PAGE = {"data": [], "has_more": False}
 # (operationId, chamada, path esperado)
 CASES: list[tuple[str, Callable[[Any], Any], str]] = [
     ("sendEmail", lambda p: p.emails.send({"subject": "x"}), "/v1/emails"),
+    ("validateEmail", lambda p: p.emails.validate("ana@exemplo.com.br"), "/v1/emails/validate"),
     ("createNotificationType", lambda p: p.notifications.create({"slug": "s", "name": "n"}), "/v1/notifications"),
     ("listNotificationTypes", lambda p: p.notifications.list(), "/v1/notifications"),
     ("getNotificationType", lambda p: p.notifications.get("s"), "/v1/notifications/s"),
@@ -66,7 +67,7 @@ CASES: list[tuple[str, Callable[[Any], Any], str]] = [
 
 def test_casos_cobrem_o_registro_inteiro() -> None:
     assert sorted(op for op, _, _ in CASES) == sorted(OPERATIONS)
-    assert len(OPERATIONS) == 42
+    assert len(OPERATIONS) == 43
 
 
 def _check(op: str, request: Any, path: str) -> None:

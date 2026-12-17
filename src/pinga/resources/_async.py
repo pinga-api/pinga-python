@@ -22,6 +22,7 @@ from ..types import (
     DeliveryListItem,
     DiffTemplateVersionParams,
     DiffTemplateVersionResponse,
+    EmailValidation,
     ExportTemplateParams,
     GetTemplateParams,
     ImportTemplateParams,
@@ -113,6 +114,29 @@ class Emails(_Resource):
             query={"test": test},
             body=params,
             options=_opts(idempotency_key, max_retries, timeout, extra_headers),
+        )
+
+    async def validate(
+        self,
+        email: str,
+        *,
+        max_retries: Optional[int] = None,
+        timeout: Optional[float] = None,
+        extra_headers: Headers = None,
+    ) -> EmailValidation:
+        """Diz se um endereço pode receber email, com as mesmas regras que o envio aplica.
+
+        Feito para o cadastro: valide antes de gravar o endereço. Não envia nada e não grava nada.
+        Endereço recusável é um retorno normal (``result`` ``"undeliverable"``), não exceção; só
+        requisição malformada (``email`` vazio) vira ``PingaError`` com status ``422``.
+
+        ``result`` é ``"deliverable"``, ``"undeliverable"`` ou ``"unknown"``, e ``reason`` é
+        ``"invalid_syntax"``, ``"likely_typo"``, ``"undeliverable_domain"`` ou ``None``. Trate valor
+        desconhecido com tolerância: a API pode acrescentar outros. ``suggestion`` traz o endereço
+        corrigido quando há erro de digitação provável (``ana@gmial.com`` → ``ana@gmail.com``).
+        """
+        return await self._http._request(  # type: ignore[no-any-return]
+            "validateEmail", body={"email": email}, options=_opts(None, max_retries, timeout, extra_headers)
         )
 
 

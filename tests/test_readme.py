@@ -17,7 +17,7 @@ import pytest
 README = Path(__file__).parent.parent / "README.md"
 FENCE = re.compile(r"^```python\n(.*?)^```", re.S | re.M)
 NEEDS_EXTRA_DEPS = "from flask import"  # o exemplo de webhook exige o Flask
-EXPECTED_EXECUTED_BLOCKS = 7
+EXPECTED_EXECUTED_BLOCKS = 8
 
 
 def python_blocks(text: str) -> list[tuple[int, str]]:
@@ -27,7 +27,19 @@ def python_blocks(text: str) -> list[tuple[int, str]]:
 class Handler(BaseHTTPRequestHandler):
     def _reply(self) -> None:
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        body = json.dumps({"id": "x1", "delivery_id": "d1", "data": [], "has_more": False}).encode()
+        body = json.dumps(
+            {
+                "id": "x1",
+                "delivery_id": "d1",
+                "data": [],
+                "has_more": False,
+                # emails.validate
+                "email": "ana@exemplo.com.br",
+                "result": "deliverable",
+                "reason": None,
+                "suggestion": None,
+            }
+        ).encode()
         self.send_response(202)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

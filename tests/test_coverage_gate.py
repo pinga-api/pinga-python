@@ -28,7 +28,7 @@ def test_gate_verde_contra_o_contrato_vendorizado() -> None:
     sources = [p.read_text(encoding="utf-8") for p in (ROOT / "src" / "pinga" / "resources").glob("*.py")]
     report = check_coverage(read_contract(document), OPERATIONS, find_used_operations(sources), config)
     assert report.failures == []
-    assert report.covered == report.in_scope == 42
+    assert report.covered == report.in_scope == 43
 
 
 def test_operacao_do_escopo_sem_metodo() -> None:
